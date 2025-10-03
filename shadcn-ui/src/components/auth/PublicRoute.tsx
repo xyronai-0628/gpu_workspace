@@ -1,13 +1,15 @@
 import { ReactNode } from 'react';
-import { useAuth } from '@/hooks/useAuth';
+import { useLocation } from 'react-router-dom';
+import { useAuthContext } from '@/contexts/AuthContext';
 import { Navigate } from 'react-router-dom';
 
 interface PublicRouteProps {
   children: ReactNode;
 }
 
-export const PublicRoute = ({ children }: PublicRouteProps) => {
-  const { user, loading } = useAuth();
+export function PublicRoute({ children }: PublicRouteProps) {
+  const { user, loading } = useAuthContext();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -17,11 +19,10 @@ export const PublicRoute = ({ children }: PublicRouteProps) => {
     );
   }
 
-  // If user is authenticated and on login page, redirect to dashboard
-  if (user && window.location.pathname === '/login') {
+  // Only redirect authenticated users from login page, not from landing page
+  if (user && location.pathname === '/login') {
     return <Navigate to="/dashboard" replace />;
   }
 
-  // Allow access to public routes (including landing page)
   return <>{children}</>;
-};
+}
