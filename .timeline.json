@@ -1,5 +1,5 @@
 {
-  "timeline_index": 84,
+  "timeline_index": 89,
   "planner": {
     "Team Leader": {
       "1": {
@@ -15,7 +15,7 @@
         "start_at": 1759482140.021179,
         "end_at": 1759482485.820083
       },
-      "current_task_id": "3",
+      "current_task_id": "4",
       "2": {
         "task_id": "2",
         "dependent_task_ids": [
@@ -42,7 +42,20 @@
         "is_finished": true,
         "assignee": "Alex",
         "start_at": 1759483406.818487,
-        "end_at": 1759483639.1287584
+        "end_at": 1759484009.2507327
+      },
+      "4": {
+        "task_id": "4",
+        "dependent_task_ids": [],
+        "instruction": "Configure the GPU cloud platform to connect to the provided Supabase instance and set up the database:\n\n1. Update Supabase configuration with the provided credentials:\n   - URL: https://itlzjhvxmzrfbizdoebi.supabase.co\n   - Anon Key: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0bHpqaHZ4bXpyZmJpemRvZWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk0ODI0OTksImV4cCI6MjA3NTA1ODQ5OX0.LM5ZF7_m3h7auyucErH7Sbp1ID5L6QmGVGrNwGEbPCE\n\n2. Update the Supabase client configuration in the frontend\n3. Create environment configuration files with the Supabase credentials\n4. Execute the database migrations to create all necessary tables:\n   - Run all SQL migration files from /workspace/database/migrations/\n   - Set up users, instances, templates, payments, instance_metrics, billing_records tables\n   - Apply Row Level Security policies\n   - Create database functions and triggers\n\n5. Configure OAuth providers (Google and GitHub) in the authentication settings\n6. Test the database connection and ensure all tables are created properly\n7. Update the frontend to use the configured Supabase instance\n\nEnsure the application is fully connected to the Supabase database and ready for OAuth authentication.",
+        "task_type": "general",
+        "code": "",
+        "result": "",
+        "is_success": false,
+        "is_finished": true,
+        "assignee": "Alex",
+        "start_at": 1759484009.2507358,
+        "end_at": 1759484194.6974924
       }
     }
   },
@@ -131,7 +144,12 @@
     "81": 1,
     "82": 1,
     "83": 1,
-    "84": 1
+    "84": 1,
+    "85": 1,
+    "86": 1,
+    "87": 1,
+    "88": 1,
+    "89": 1
   },
   "preview_servers": {},
   "preview_server": {

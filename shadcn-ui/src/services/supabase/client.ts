@@ -1,12 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
-import { SUPABASE_CONFIG } from '@/utils/constants';
 
-const supabaseUrl = SUPABASE_CONFIG.url;
-const supabaseAnonKey = SUPABASE_CONFIG.anon_key;
-
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase environment variables');
-}
+const supabaseUrl = 'https://itlzjhvxmzrfbizdoebi.supabase.co';
+const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0bHpqaHZ4bXpyZmJpemRvZWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk0ODI0OTksImV4cCI6MjA3NTA1ODQ5OX0.LM5ZF7_m3h7auyucErH7Sbp1ID5L6QmGVGrNwGEbPCE';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
@@ -14,11 +9,4 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     persistSession: true,
     detectSessionInUrl: true,
   },
-  realtime: {
-    params: {
-      eventsPerSecond: 10,
-    },
-  },
 });
-
-export default supabase;
