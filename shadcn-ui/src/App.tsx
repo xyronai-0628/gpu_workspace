@@ -19,11 +19,7 @@ const App = () => (
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={
-              <PublicRoute>
-                <Index />
-              </PublicRoute>
-            } />
+            <Route path="/" element={<Index />} />
             <Route path="/login" element={
               <PublicRoute>
                 <Login />
