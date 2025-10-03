@@ -1,5 +1,5 @@
 {
-  "timeline_index": 89,
+  "timeline_index": 96,
   "planner": {
     "Team Leader": {
       "1": {
@@ -15,7 +15,7 @@
         "start_at": 1759482140.021179,
         "end_at": 1759482485.820083
       },
-      "current_task_id": "4",
+      "current_task_id": "5",
       "2": {
         "task_id": "2",
         "dependent_task_ids": [
@@ -55,7 +55,20 @@
         "is_finished": true,
         "assignee": "Alex",
         "start_at": 1759484009.2507358,
-        "end_at": 1759484194.6974924
+        "end_at": 1759484503.9697952
+      },
+      "5": {
+        "task_id": "5",
+        "dependent_task_ids": [],
+        "instruction": "Remove all mobile OTP authentication components and ensure only Google/GitHub OAuth login is available:\n\n1. Remove all OTP-related components from /workspace/shadcn-ui/src/components/auth/\n2. Update Login.tsx to show only Google and GitHub OAuth buttons\n3. Remove any phone number input fields or OTP verification flows\n4. Ensure the login page only displays OAuth provider buttons\n5. Update routing to remove OTP-related paths\n6. Test that users can only sign in with Google or GitHub\n\nMake sure no mobile OTP authentication remains in the application.",
+        "task_type": "general",
+        "code": "",
+        "result": "",
+        "is_success": false,
+        "is_finished": true,
+        "assignee": "Alex",
+        "start_at": 1759484503.9698021,
+        "end_at": 1759484576.5526283
       }
     }
   },
@@ -149,7 +162,14 @@
     "86": 1,
     "87": 1,
     "88": 1,
-    "89": 1
+    "89": 1,
+    "90": 1,
+    "91": 1,
+    "92": 1,
+    "93": 1,
+    "94": 1,
+    "95": 1,
+    "96": 1
   },
   "preview_servers": {},
   "preview_server": {
