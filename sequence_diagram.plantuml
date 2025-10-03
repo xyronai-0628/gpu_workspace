@@ -1,160 +1,45 @@
 @startuml
 actor User
-participant "Frontend" as UI
-participant "Auth API" as Auth
-participant "Instance API" as InstanceAPI
-participant "Payment API" as PaymentAPI
-participant "Runpod API" as Runpod
-participant "Razorpay API" as Razorpay
-participant "Supabase" as DB
+participant "Login Page" as LP
+participant "Auth Context" as AC
+participant "Supabase Client" as SC
+participant "OAuth Provider" as OP
+participant "Dashboard" as DB
 
-== Authentication Flow ==
-User -> UI: Enter phone number
-UI -> Auth: POST /auth/send-otp
+User -> LP: Click "Sign in with Google"
+LP -> AC: signInWithGoogle()
+AC -> SC: signInWithOAuth({provider: 'google'})
     note right
         Input: {
-            "phoneNumber": "+91XXXXXXXXXX"
+            "provider": "google",
+            "options": {
+                "redirectTo": "/dashboard"
+            }
         }
     end note
-Auth -> DB: Store OTP session
-Auth --> UI: OTP sent confirmation
+SC -> OP: Redirect to Google OAuth
+OP -> User: Google login form
+User -> OP: Enter credentials
+OP -> SC: Authorization code
+SC -> AC: Auth state change
     note right
         Output: {
-            "success": true,
-            "message": "OTP sent successfully"
-        }
-    end note
-
-User -> UI: Enter OTP
-UI -> Auth: POST /auth/verify-otp
-    note right
-        Input: {
-            "phoneNumber": "+91XXXXXXXXXX",
-            "otp": "123456"
-        }
-    end note
-Auth -> DB: Verify OTP and create/update user
-Auth --> UI: Return JWT token
-    note right
-        Output: {
-            "accessToken": "jwt_token",
-            "refreshToken": "refresh_token",
             "user": {
                 "id": "uuid",
-                "phoneNumber": "+91XXXXXXXXXX",
-                "credits": 100.0
-            }
+                "email": "user@gmail.com",
+                "user_metadata": {...}
+            },
+            "session": {...}
         }
     end note
+AC -> LP: Update auth state
+LP -> DB: Redirect to dashboard
+DB -> User: Display authenticated content
 
-== Instance Creation Flow ==
-User -> UI: Create new instance
-UI -> InstanceAPI: POST /instances
-    note right
-        Input: {
-            "templateId": "template_uuid",
-            "name": "My ML Instance",
-            "gpuType": "RTX4090",
-            "config": {
-                "memory": "16GB",
-                "storage": "100GB"
-            }
-        }
-    end note
-InstanceAPI -> DB: Check user credits
-InstanceAPI -> Runpod: Create instance
-    note right
-        Runpod API Call: {
-            "name": "My ML Instance",
-            "imageName": "pytorch/pytorch:latest",
-            "gpuTypeId": "NVIDIA RTX 4090",
-            "containerDiskInGb": 100
-        }
-    end note
-Runpod --> InstanceAPI: Instance created
-    note right
-        Runpod Response: {
-            "id": "runpod_instance_id",
-            "status": "CREATING",
-            "machineId": "machine_id"
-        }
-    end note
-InstanceAPI -> DB: Save instance record
-InstanceAPI --> UI: Instance creation success
-    note right
-        Output: {
-            "instance": {
-                "id": "uuid",
-                "name": "My ML Instance",
-                "status": "CREATING",
-                "runpodId": "runpod_instance_id",
-                "pricePerHour": 2.50
-            }
-        }
-    end note
-
-== Payment Flow ==
-User -> UI: Add credits
-UI -> PaymentAPI: POST /payments/create-order
-    note right
-        Input: {
-            "amount": 1000,
-            "currency": "INR"
-        }
-    end note
-PaymentAPI -> Razorpay: Create payment order
-Razorpay --> PaymentAPI: Order details
-PaymentAPI -> DB: Save payment record
-PaymentAPI --> UI: Payment order created
-    note right
-        Output: {
-            "orderId": "razorpay_order_id",
-            "amount": 1000,
-            "currency": "INR",
-            "key": "razorpay_key_id"
-        }
-    end note
-
-User -> UI: Complete payment
-UI -> Razorpay: Process payment
-Razorpay -> PaymentAPI: POST /webhooks/razorpay
-    note right
-        Webhook Input: {
-            "event": "payment.captured",
-            "payload": {
-                "payment": {
-                    "entity": {
-                        "id": "pay_xxxxx",
-                        "order_id": "order_xxxxx",
-                        "amount": 100000,
-                        "status": "captured"
-                    }
-                }
-            }
-        }
-    end note
-PaymentAPI -> DB: Update payment and add credits
-PaymentAPI --> Razorpay: Webhook acknowledged
-
-== Real-time Monitoring ==
-UI -> DB: Subscribe to instance metrics
-    note right
-        Supabase Subscription:
-        table: "instance_metrics"
-        filter: "instance_id=eq.uuid"
-    end note
-loop Every 30 seconds
-    Runpod -> InstanceAPI: Instance status update
-    InstanceAPI -> DB: Update metrics
-    DB -> UI: Real-time metric update
-        note right
-            Real-time Data: {
-                "instanceId": "uuid",
-                "cpuUsage": 45.2,
-                "memoryUsage": 78.5,
-                "gpuUsage": 92.1,
-                "status": "RUNNING"
-            }
-        end note
-end
+== Session Persistence ==
+User -> LP: Return visit
+LP -> AC: Check auth state
+AC -> SC: getSession()
+SC -> AC: Existing session
+AC -> DB: Auto-redirect to dashboard
 @enduml

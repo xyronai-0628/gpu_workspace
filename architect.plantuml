@@ -1,56 +1,32 @@
 @startuml
-!define RECTANGLE class
-
-package "Frontend (React/TypeScript)" {
-    [Authentication UI] as AuthUI
-    [Dashboard] as Dashboard
-    [Instance Management] as InstanceUI
-    [Billing Interface] as BillingUI
-    [Monitoring Dashboard] as MonitoringUI
+package "Frontend Application" {
+  [Login Page] as login
+  [Dashboard] as dashboard
+  [Auth Context] as context
+  [Protected Routes] as routes
 }
 
-package "Backend (FastAPI)" {
-    [Auth Service] as AuthAPI
-    [Instance Service] as InstanceAPI  
-    [Payment Service] as PaymentAPI
-    [Monitoring Service] as MonitoringAPI
-    [Template Service] as TemplateAPI
+package "Supabase Backend" {
+  [Auth Service] as auth
+  [OAuth Providers] as oauth
+  [Session Management] as session
 }
 
-package "Database (Supabase)" {
-    [Users Table] as Users
-    [Instances Table] as Instances
-    [Templates Table] as Templates
-    [Payments Table] as Payments
-    [Metrics Table] as Metrics
-    [Real-time Subscriptions] as Realtime
+package "External Providers" {
+  [Google OAuth] as google
+  [GitHub OAuth] as github
 }
 
-package "External Services" {
-    [Razorpay API] as Razorpay
-    [Runpod API] as Runpod
-    [SMS Gateway] as SMS
-}
-
-AuthUI --> AuthAPI
-Dashboard --> InstanceAPI
-Dashboard --> MonitoringAPI
-InstanceUI --> InstanceAPI
-InstanceUI --> TemplateAPI
-BillingUI --> PaymentAPI
-MonitoringUI --> MonitoringAPI
-
-AuthAPI --> Users
-AuthAPI --> SMS
-InstanceAPI --> Instances
-InstanceAPI --> Runpod
-PaymentAPI --> Payments
-PaymentAPI --> Razorpay
-MonitoringAPI --> Metrics
-MonitoringAPI --> Realtime
-TemplateAPI --> Templates
-
-Realtime --> MonitoringUI : WebSocket
-Razorpay --> PaymentAPI : Webhooks
-Runpod --> MonitoringAPI : Instance Status
+login --> context : "signInWithGoogle()"
+login --> context : "signInWithGitHub()"
+context --> auth : "OAuth Request"
+auth --> oauth : "Provider Selection"
+oauth --> google : "Google Auth"
+oauth --> github : "GitHub Auth"
+google --> session : "User Session"
+github --> session : "User Session"
+session --> context : "Auth State"
+context --> routes : "User Status"
+routes --> dashboard : "Authenticated"
+routes --> login : "Unauthenticated"
 @enduml

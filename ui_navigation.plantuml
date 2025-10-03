@@ -1,37 +1,43 @@
 @startuml
+state "Landing Page" as Landing {
+  [*] --> Landing
+}
+
+state "Login Page" as Login {
+  state "Google Button" as GoogleBtn
+  state "GitHub Button" as GitHubBtn
+  state "Loading State" as Loading
+  state "Error State" as Error
+}
+
+state "OAuth Flow" as OAuth {
+  state "Provider Popup" as Popup
+  state "User Consent" as Consent
+  state "Authorization" as Auth
+}
+
+state "Dashboard" as Dashboard {
+  state "User Profile" as Profile
+  state "Instance Management" as Instances
+  state "Logout" as Logout
+}
+
 [*] --> Landing
 Landing --> Login : "Get Started"
-Login --> OTPVerification : "Send OTP"
-OTPVerification --> Dashboard : "Verify Success"
-OTPVerification --> Login : "Retry"
-
-state Dashboard {
-    [*] --> Overview
-    Overview --> Instances : "Manage Instances"
-    Overview --> Billing : "Add Credits"
-    Overview --> Monitoring : "View Analytics"
-}
-
-state Instances {
-    [*] --> InstanceList
-    InstanceList --> CreateInstance : "Create New"
-    InstanceList --> InstanceDetails : "View Instance"
-    CreateInstance --> TemplateGallery : "Choose Template"
-    TemplateGallery --> InstanceConfig : "Select Template"
-    InstanceConfig --> InstanceList : "Deploy Success"
-    InstanceDetails --> InstanceList : "Back"
-}
-
-state Billing {
-    [*] --> CreditBalance
-    CreditBalance --> PaymentForm : "Add Credits"
-    CreditBalance --> UsageHistory : "View Usage"
-    PaymentForm --> CreditBalance : "Payment Success"
-    UsageHistory --> CreditBalance : "Back"
-}
-
-Dashboard --> Landing : "Logout"
-Instances --> Dashboard : "Dashboard"
-Billing --> Dashboard : "Dashboard"
-Monitoring --> Dashboard : "Dashboard"
+Login --> GoogleBtn : "Show options"
+Login --> GitHubBtn : "Show options"
+GoogleBtn --> Loading : "Click Google"
+GitHubBtn --> Loading : "Click GitHub"
+Loading --> OAuth : "Redirect"
+OAuth --> Popup : "Open provider"
+Popup --> Consent : "User login"
+Consent --> Auth : "Grant permission"
+Auth --> Dashboard : "Success"
+Loading --> Error : "Failed"
+Error --> Login : "Retry"
+Dashboard --> Profile : "View profile"
+Dashboard --> Instances : "Manage instances"
+Dashboard --> Logout : "Sign out"
+Logout --> Landing : "Redirect"
+Landing --> Dashboard : "Auto-login" 
 @enduml
