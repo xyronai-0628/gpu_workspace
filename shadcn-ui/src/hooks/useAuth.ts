@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, createContext, useContext } from 'react';
-import { AuthService } from '@/services/supabase/auth';
+import { supabase } from '@/services/supabase/client';
 import type { User } from '@/utils/types';
 
 interface AuthState {
@@ -57,14 +57,19 @@ export const useAuth = () => {
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }));
       
-      const result = await AuthService.signInWithGoogle();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`,
+        },
+      });
       
-      if (result.success) {
-        return true;
-      } else {
-        setError(result.error || 'Failed to sign in with Google');
+      if (error) {
+        setError(error.message);
         return false;
       }
+      
+      return true;
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Failed to sign in with Google');
       return false;
@@ -75,14 +80,19 @@ export const useAuth = () => {
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }));
       
-      const result = await AuthService.signInWithGitHub();
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'github',
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`,
+        },
+      });
       
-      if (result.success) {
-        return true;
-      } else {
-        setError(result.error || 'Failed to sign in with GitHub');
+      if (error) {
+        setError(error.message);
         return false;
       }
+      
+      return true;
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Failed to sign in with GitHub');
       return false;
@@ -91,18 +101,39 @@ export const useAuth = () => {
 
   const signOut = useCallback(async (): Promise<void> => {
     try {
-      await AuthService.signOut();
+      await supabase.auth.signOut();
       setUser(null);
     } catch (error) {
       console.error('Sign out error:', error);
-      setUser(null); // Sign out locally even if server call fails
+      setUser(null);
     }
   }, [setUser]);
 
   const refreshUser = useCallback(async (): Promise<void> => {
     try {
-      const user = await AuthService.getCurrentUser();
-      setUser(user);
+      const { data: { user }, error } = await supabase.auth.getUser();
+      
+      if (error) {
+        throw error;
+      }
+
+      if (!user) {
+        setUser(null);
+        return;
+      }
+
+      // Get user data from our users table
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+      if (userError && userError.code !== 'PGRST116') {
+        throw userError;
+      }
+
+      setUser(userData);
     } catch (error) {
       console.error('Refresh user error:', error);
       setUser(null);
@@ -115,9 +146,22 @@ export const useAuth = () => {
 
     const initializeAuth = async () => {
       try {
-        const user = await AuthService.getCurrentUser();
-        if (mounted) {
-          setUser(user);
+        const { data: { session } } = await supabase.auth.getSession();
+        
+        if (session?.user) {
+          const { data: userData } = await supabase
+            .from('users')
+            .select('*')
+            .eq('id', session.user.id)
+            .single();
+          
+          if (mounted) {
+            setUser(userData);
+          }
+        } else {
+          if (mounted) {
+            setState(prev => ({ ...prev, isLoading: false }));
+          }
         }
       } catch (error) {
         console.error('Initialize auth error:', error);
@@ -130,9 +174,18 @@ export const useAuth = () => {
     initializeAuth();
 
     // Listen to auth state changes
-    const { data: { subscription } } = AuthService.onAuthStateChange((user) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if (mounted) {
-        setUser(user);
+        if (session?.user) {
+          const { data: userData } = await supabase
+            .from('users')
+            .select('*')
+            .eq('id', session.user.id)
+            .single();
+          setUser(userData);
+        } else {
+          setUser(null);
+        }
       }
     });
 

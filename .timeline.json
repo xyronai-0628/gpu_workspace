@@ -1,5 +1,5 @@
 {
-  "timeline_index": 96,
+  "timeline_index": 102,
   "planner": {
     "Team Leader": {
       "1": {
@@ -15,7 +15,7 @@
         "start_at": 1759482140.021179,
         "end_at": 1759482485.820083
       },
-      "current_task_id": "5",
+      "current_task_id": "6",
       "2": {
         "task_id": "2",
         "dependent_task_ids": [
@@ -68,7 +68,20 @@
         "is_finished": true,
         "assignee": "Alex",
         "start_at": 1759484503.9698021,
-        "end_at": 1759484576.5526283
+        "end_at": 1759484944.92581
+      },
+      "6": {
+        "task_id": "6",
+        "dependent_task_ids": [],
+        "instruction": "Completely replace the authentication system with Supabase OAuth only:\n\n1. Update useAuth hook to use only Supabase Auth (no mobile OTP)\n2. Update auth service to use only signInWithOAuth for Google/GitHub\n3. Remove any remaining phone number or OTP verification code\n4. Ensure LoginForm only shows Google/GitHub OAuth buttons\n5. Update all authentication flows to use Supabase Auth exclusively\n6. Test that no mobile OTP prompts appear anywhere in the app\n\nFix the authentication system at /workspace/shadcn-ui/src/ to use only Supabase OAuth.",
+        "task_type": "general",
+        "code": "",
+        "result": "",
+        "is_success": false,
+        "is_finished": true,
+        "assignee": "Alex",
+        "start_at": 1759484944.925816,
+        "end_at": 1759485014.832279
       }
     }
   },
@@ -169,7 +182,13 @@
     "93": 1,
     "94": 1,
     "95": 1,
-    "96": 1
+    "96": 1,
+    "97": 1,
+    "98": 1,
+    "99": 1,
+    "100": 1,
+    "101": 1,
+    "102": 1
   },
   "preview_servers": {},
   "preview_server": {
