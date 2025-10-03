@@ -1,0 +1,110 @@
+@startuml
+interface IAuthService {
+    +sendOTP(phoneNumber: string): Promise<boolean>
+    +verifyOTP(phoneNumber: string, otp: string): Promise<AuthToken>
+    +refreshToken(token: string): Promise<AuthToken>
+}
+
+interface IInstanceService {
+    +createInstance(templateId: string, config: InstanceConfig): Promise<Instance>
+    +getInstances(userId: string): Promise<Instance[]>
+    +startInstance(instanceId: string): Promise<boolean>
+    +stopInstance(instanceId: string): Promise<boolean>
+    +deleteInstance(instanceId: string): Promise<boolean>
+}
+
+interface IPaymentService {
+    +createPaymentOrder(amount: number, userId: string): Promise<PaymentOrder>
+    +verifyPayment(paymentId: string, signature: string): Promise<boolean>
+    +addCredits(userId: string, amount: number): Promise<boolean>
+}
+
+interface IMonitoringService {
+    +getInstanceMetrics(instanceId: string): Promise<InstanceMetrics>
+    +subscribeToMetrics(instanceId: string): Observable<InstanceMetrics>
+    +getUserUsage(userId: string, period: DateRange): Promise<UsageReport>
+}
+
+class User {
+    +id: string
+    +phoneNumber: string
+    +email?: string
+    +credits: number
+    +createdAt: Date
+    +updatedAt: Date
+}
+
+class Instance {
+    +id: string
+    +userId: string
+    +templateId: string
+    +runpodId: string
+    +name: string
+    +status: InstanceStatus
+    +gpuType: string
+    +pricePerHour: number
+    +createdAt: Date
+    +startedAt?: Date
+    +stoppedAt?: Date
+}
+
+class Template {
+    +id: string
+    +name: string
+    +description: string
+    +dockerImage: string
+    +category: string
+    +gpuTypes: string[]
+    +basePrice: number
+    +isActive: boolean
+}
+
+class Payment {
+    +id: string
+    +userId: string
+    +razorpayOrderId: string
+    +razorpayPaymentId?: string
+    +amount: number
+    +credits: number
+    +status: PaymentStatus
+    +createdAt: Date
+}
+
+class InstanceMetrics {
+    +instanceId: string
+    +cpuUsage: number
+    +memoryUsage: number
+    +gpuUsage: number
+    +networkIn: number
+    +networkOut: number
+    +timestamp: Date
+}
+
+enum InstanceStatus {
+    CREATING
+    RUNNING
+    STOPPED
+    STOPPING
+    STARTING
+    FAILED
+    DELETED
+}
+
+enum PaymentStatus {
+    CREATED
+    PAID
+    FAILED
+    REFUNDED
+}
+
+IAuthService ..> User
+IInstanceService ..> Instance
+IInstanceService ..> Template
+IPaymentService ..> Payment
+IMonitoringService ..> InstanceMetrics
+
+User ||--o{ Instance : "owns"
+User ||--o{ Payment : "makes"
+Template ||--o{ Instance : "instantiates"
+Instance ||--o{ InstanceMetrics : "generates"
+@enduml

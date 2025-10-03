@@ -1,0 +1,56 @@
+@startuml
+!define RECTANGLE class
+
+package "Frontend (React/TypeScript)" {
+    [Authentication UI] as AuthUI
+    [Dashboard] as Dashboard
+    [Instance Management] as InstanceUI
+    [Billing Interface] as BillingUI
+    [Monitoring Dashboard] as MonitoringUI
+}
+
+package "Backend (FastAPI)" {
+    [Auth Service] as AuthAPI
+    [Instance Service] as InstanceAPI  
+    [Payment Service] as PaymentAPI
+    [Monitoring Service] as MonitoringAPI
+    [Template Service] as TemplateAPI
+}
+
+package "Database (Supabase)" {
+    [Users Table] as Users
+    [Instances Table] as Instances
+    [Templates Table] as Templates
+    [Payments Table] as Payments
+    [Metrics Table] as Metrics
+    [Real-time Subscriptions] as Realtime
+}
+
+package "External Services" {
+    [Razorpay API] as Razorpay
+    [Runpod API] as Runpod
+    [SMS Gateway] as SMS
+}
+
+AuthUI --> AuthAPI
+Dashboard --> InstanceAPI
+Dashboard --> MonitoringAPI
+InstanceUI --> InstanceAPI
+InstanceUI --> TemplateAPI
+BillingUI --> PaymentAPI
+MonitoringUI --> MonitoringAPI
+
+AuthAPI --> Users
+AuthAPI --> SMS
+InstanceAPI --> Instances
+InstanceAPI --> Runpod
+PaymentAPI --> Payments
+PaymentAPI --> Razorpay
+MonitoringAPI --> Metrics
+MonitoringAPI --> Realtime
+TemplateAPI --> Templates
+
+Realtime --> MonitoringUI : WebSocket
+Razorpay --> PaymentAPI : Webhooks
+Runpod --> MonitoringAPI : Instance Status
+@enduml
