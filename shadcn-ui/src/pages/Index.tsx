@@ -48,7 +48,7 @@ export default function Index() {
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl font-bold text-center mb-12">Why Choose GPU Cloud?</h2>
           
-          <div className="grid md:grid-3 gap-8">
+          <div className="grid md:grid-cols-3 gap-8">
             <Card className="text-center">
               <CardHeader>
                 <Zap className="h-12 w-12 text-blue-600 mx-auto mb-4" />
