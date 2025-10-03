@@ -1,8 +1,6 @@
 import { useState, useEffect, useCallback, createContext, useContext } from 'react';
 import { AuthService } from '@/services/supabase/auth';
-import { AuthAPI } from '@/services/api/auth';
-import type { User, AuthResponse } from '@/utils/types';
-import { LOCAL_STORAGE_KEYS } from '@/utils/constants';
+import type { User } from '@/utils/types';
 
 interface AuthState {
   user: User | null;
@@ -12,9 +10,9 @@ interface AuthState {
 }
 
 interface AuthContextType extends AuthState {
-  login: (phoneNumber: string) => Promise<boolean>;
-  verifyOTP: (phoneNumber: string, otp: string) => Promise<boolean>;
-  logout: () => Promise<void>;
+  signInWithGoogle: () => Promise<boolean>;
+  signInWithGitHub: () => Promise<boolean>;
+  signOut: () => Promise<void>;
   refreshUser: () => Promise<void>;
   clearError: () => void;
 }
@@ -55,115 +53,100 @@ export const useAuth = () => {
     }));
   }, []);
 
-  const login = useCallback(async (phoneNumber: string): Promise<boolean> => {
+  const signInWithGoogle = useCallback(async (): Promise<boolean> => {
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }));
       
-      const result = await AuthAPI.sendOTP({ phone_number: phoneNumber });
+      const result = await AuthService.signInWithGoogle();
       
       if (result.success) {
-        setState(prev => ({ ...prev, isLoading: false }));
         return true;
       } else {
-        setError(result.message || 'Failed to send OTP');
+        setError(result.error || 'Failed to sign in with Google');
         return false;
       }
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Failed to send OTP');
+      setError(error instanceof Error ? error.message : 'Failed to sign in with Google');
       return false;
     }
   }, [setError]);
 
-  const verifyOTP = useCallback(async (phoneNumber: string, otp: string): Promise<boolean> => {
+  const signInWithGitHub = useCallback(async (): Promise<boolean> => {
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }));
       
-      const response: AuthResponse = await AuthAPI.verifyOTP({
-        phone_number: phoneNumber,
-        otp,
-      });
-
-      // Store tokens
-      localStorage.setItem(LOCAL_STORAGE_KEYS.auth_token, response.access_token);
-      localStorage.setItem(LOCAL_STORAGE_KEYS.refresh_token, response.refresh_token);
-
-      setUser(response.user);
-      return true;
-    } catch (error) {
-      setError(error instanceof Error ? error.message : 'Invalid OTP');
-      return false;
-    }
-  }, [setError, setUser]);
-
-  const logout = useCallback(async (): Promise<void> => {
-    try {
-      const token = localStorage.getItem(LOCAL_STORAGE_KEYS.auth_token);
-      if (token) {
-        await AuthAPI.logout(token);
+      const result = await AuthService.signInWithGitHub();
+      
+      if (result.success) {
+        return true;
+      } else {
+        setError(result.error || 'Failed to sign in with GitHub');
+        return false;
       }
     } catch (error) {
-      console.error('Logout error:', error);
-    } finally {
-      // Clear storage and state
-      localStorage.removeItem(LOCAL_STORAGE_KEYS.auth_token);
-      localStorage.removeItem(LOCAL_STORAGE_KEYS.refresh_token);
+      setError(error instanceof Error ? error.message : 'Failed to sign in with GitHub');
+      return false;
+    }
+  }, [setError]);
+
+  const signOut = useCallback(async (): Promise<void> => {
+    try {
+      await AuthService.signOut();
       setUser(null);
+    } catch (error) {
+      console.error('Sign out error:', error);
+      setUser(null); // Sign out locally even if server call fails
     }
   }, [setUser]);
 
   const refreshUser = useCallback(async (): Promise<void> => {
     try {
-      const token = localStorage.getItem(LOCAL_STORAGE_KEYS.auth_token);
-      if (!token) {
-        setState(prev => ({ ...prev, isLoading: false }));
-        return;
-      }
-
-      const user = await AuthAPI.getCurrentUser(token);
+      const user = await AuthService.getCurrentUser();
       setUser(user);
     } catch (error) {
       console.error('Refresh user error:', error);
-      // Token might be expired, try to refresh
-      try {
-        const refreshToken = localStorage.getItem(LOCAL_STORAGE_KEYS.refresh_token);
-        if (refreshToken) {
-          const { access_token } = await AuthAPI.refreshToken(refreshToken);
-          localStorage.setItem(LOCAL_STORAGE_KEYS.auth_token, access_token);
-          
-          const user = await AuthAPI.getCurrentUser(access_token);
-          setUser(user);
-          return;
-        }
-      } catch (refreshError) {
-        console.error('Token refresh error:', refreshError);
-      }
-      
-      // If all fails, logout
-      await logout();
+      setUser(null);
     }
-  }, [setUser, logout]);
+  }, [setUser]);
 
-  // Initialize auth state on mount
+  // Initialize auth state and listen to changes
   useEffect(() => {
-    refreshUser();
-  }, [refreshUser]);
+    let mounted = true;
 
-  // Auto-refresh token periodically
-  useEffect(() => {
-    if (!state.isAuthenticated) return;
+    const initializeAuth = async () => {
+      try {
+        const user = await AuthService.getCurrentUser();
+        if (mounted) {
+          setUser(user);
+        }
+      } catch (error) {
+        console.error('Initialize auth error:', error);
+        if (mounted) {
+          setState(prev => ({ ...prev, isLoading: false }));
+        }
+      }
+    };
 
-    const interval = setInterval(() => {
-      refreshUser();
-    }, 15 * 60 * 1000); // Refresh every 15 minutes
+    initializeAuth();
 
-    return () => clearInterval(interval);
-  }, [state.isAuthenticated, refreshUser]);
+    // Listen to auth state changes
+    const { data: { subscription } } = AuthService.onAuthStateChange((user) => {
+      if (mounted) {
+        setUser(user);
+      }
+    });
+
+    return () => {
+      mounted = false;
+      subscription?.unsubscribe();
+    };
+  }, [setUser]);
 
   return {
     ...state,
-    login,
-    verifyOTP,
-    logout,
+    signInWithGoogle,
+    signInWithGitHub,
+    signOut,
     refreshUser,
     clearError,
   };

@@ -9,7 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { useAuthContext } from '@/hooks/useAuth';
 import { usePayments } from '@/hooks/usePayments';
@@ -27,12 +27,12 @@ import {
 
 export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { user, logout, isAuthenticated } = useAuthContext();
+  const { user, signOut, isAuthenticated } = useAuthContext();
   const { creditBalance } = usePayments();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    await logout();
+    await signOut();
     navigate(ROUTES.HOME);
   };
 
@@ -96,6 +96,9 @@ export function Header() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                     <Avatar className="h-8 w-8">
+                      {user?.avatar_url && (
+                        <AvatarImage src={user.avatar_url} alt={user.full_name || 'User'} />
+                      )}
                       <AvatarFallback className="text-xs">
                         {getUserInitials(user?.full_name)}
                       </AvatarFallback>
@@ -109,7 +112,7 @@ export function Header() {
                         {user?.full_name || 'User'}
                       </p>
                       <p className="text-xs leading-none text-muted-foreground">
-                        {user?.phone_number}
+                        {user?.email}
                       </p>
                     </div>
                   </DropdownMenuLabel>

@@ -1,5 +1,5 @@
 {
-  "timeline_index": 64,
+  "timeline_index": 84,
   "planner": {
     "Team Leader": {
       "1": {
@@ -15,7 +15,7 @@
         "start_at": 1759482140.021179,
         "end_at": 1759482485.820083
       },
-      "current_task_id": "2",
+      "current_task_id": "3",
       "2": {
         "task_id": "2",
         "dependent_task_ids": [
@@ -29,20 +29,20 @@
         "is_finished": true,
         "assignee": "Alex",
         "start_at": 1759482485.8200884,
-        "end_at": 1759483182.8705091
+        "end_at": 1759483406.818483
       },
       "3": {
         "task_id": "3",
-        "dependent_task_ids": [
-          "2"
-        ],
-        "instruction": "Implement the complete GPU cloud platform based on the system design at /workspace/docs/system_design.md and PRD at /workspace/docs/prd.md. Follow the exact file structure provided by the user:\n\nFrontend Implementation (React/TypeScript with Shadcn-ui and Tailwind CSS):\n- Implement all components in src/components/ following the specified structure\n- Create all pages in src/pages/\n- Implement custom hooks in src/hooks/\n- Set up services for API calls, Supabase, and Razorpay in src/services/\n- Create utility functions and type definitions\n- Set up proper styling with Tailwind CSS\n\nBackend Implementation (FastAPI/Python):\n- Implement FastAPI application in backend/app/\n- Create all API endpoints for auth, instances, payments, templates, monitoring\n- Implement data models and schemas\n- Set up services for business logic\n- Configure database connections and security\n- Implement Runpod and Razorpay integrations\n\nDatabase Setup (Supabase):\n- Create all necessary database migrations\n- Implement database functions and policies\n- Set up triggers and security policies\n\nConfiguration:\n- Set up all configuration files including Docker, environment variables\n- Configure build tools (Vite, TypeScript, Tailwind)\n\nKey Features to Implement:\n- Complete authentication system with OTP verification\n- Instance management with real-time monitoring\n- Template gallery and custom template builder\n- Billing system with Razorpay integration\n- Real-time metrics dashboard\n- User profile and settings\n- Responsive design optimized for Indian users\n\nUse the exact file structure provided by the user. Ensure the application is fully functional with proper error handling, loading states, and user feedback.",
+        "dependent_task_ids": [],
+        "instruction": "Update the GPU cloud platform authentication system and database setup:\n\n1. Remove mobile OTP authentication components and pages\n2. Implement Google and GitHub OAuth authentication using Supabase Auth\n3. Update authentication components to use OAuth providers\n4. Create Supabase database schema with the following tables:\n   - users (with OAuth provider info)\n   - instances (GPU instances)\n   - templates (AI/ML templates)\n   - payments (billing records)\n   - instance_metrics (monitoring data)\n5. Set up Row Level Security (RLS) policies\n6. Update authentication hooks and services to use Supabase Auth\n7. Remove OTP-related components and update routing\n8. Ensure all authentication flows work with Google/GitHub OAuth\n\nUpdate the existing codebase at /workspace/shadcn-ui/ and create database migrations in /workspace/database/migrations/",
         "task_type": "general",
         "code": "",
         "result": "",
         "is_success": false,
-        "is_finished": false,
-        "assignee": "Alex"
+        "is_finished": true,
+        "assignee": "Alex",
+        "start_at": 1759483406.818487,
+        "end_at": 1759483639.1287584
       }
     }
   },
@@ -111,7 +111,27 @@
     "61": 1,
     "62": 1,
     "63": 1,
-    "64": 1
+    "64": 1,
+    "65": 1,
+    "66": 1,
+    "67": 1,
+    "68": 1,
+    "69": 1,
+    "70": 1,
+    "71": 1,
+    "72": 1,
+    "73": 1,
+    "74": 1,
+    "75": 1,
+    "76": 1,
+    "77": 1,
+    "78": 1,
+    "79": 1,
+    "80": 1,
+    "81": 1,
+    "82": 1,
+    "83": 1,
+    "84": 1
   },
   "preview_servers": {},
   "preview_server": {

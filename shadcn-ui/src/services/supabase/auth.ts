@@ -2,163 +2,174 @@ import { supabase } from './client';
 import type { User, AuthResponse } from '@/utils/types';
 
 export class AuthService {
-  // Send OTP to phone number
-  static async sendOTP(phoneNumber: string): Promise<{ success: boolean; message: string }> {
+  // Sign in with Google
+  static async signInWithGoogle(): Promise<{ success: boolean; error?: string }> {
     try {
-      // In a real implementation, this would call your backend API
-      // For now, we'll simulate the OTP sending
-      const response = await fetch('/api/auth/send-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone_number: phoneNumber }),
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`,
+        },
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to send OTP');
+      if (error) {
+        throw error;
       }
 
-      return { success: true, message: 'OTP sent successfully' };
+      return { success: true };
     } catch (error) {
-      console.error('Send OTP error:', error);
-      return { success: false, message: 'Failed to send OTP' };
+      console.error('Google sign in error:', error);
+      return { 
+        success: false, 
+        error: error instanceof Error ? error.message : 'Failed to sign in with Google' 
+      };
     }
   }
 
-  // Verify OTP and login
-  static async verifyOTP(phoneNumber: string, otp: string): Promise<AuthResponse | null> {
+  // Sign in with GitHub
+  static async signInWithGitHub(): Promise<{ success: boolean; error?: string }> {
     try {
-      // In a real implementation, this would call your backend API
-      const response = await fetch('/api/auth/verify-otp', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone_number: phoneNumber, otp }),
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'github',
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`,
+        },
       });
 
-      if (!response.ok) {
-        throw new Error('Invalid OTP');
+      if (error) {
+        throw error;
       }
 
-      const data = await response.json();
-      
-      // Store tokens in localStorage
-      localStorage.setItem('access_token', data.access_token);
-      localStorage.setItem('refresh_token', data.refresh_token);
-
-      return data;
+      return { success: true };
     } catch (error) {
-      console.error('Verify OTP error:', error);
-      return null;
+      console.error('GitHub sign in error:', error);
+      return { 
+        success: false, 
+        error: error instanceof Error ? error.message : 'Failed to sign in with GitHub' 
+      };
     }
   }
 
   // Get current user
   static async getCurrentUser(): Promise<User | null> {
     try {
-      const token = localStorage.getItem('access_token');
-      if (!token) return null;
-
-      const response = await fetch('/api/auth/me', {
-        headers: { 
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to get user');
+      const { data: { user }, error } = await supabase.auth.getUser();
+      
+      if (error) {
+        throw error;
       }
 
-      return await response.json();
+      if (!user) {
+        return null;
+      }
+
+      // Get additional user data from our users table
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+      if (userError && userError.code !== 'PGRST116') {
+        throw userError;
+      }
+
+      // If user doesn't exist in our table, create them
+      if (!userData) {
+        const newUser = {
+          id: user.id,
+          email: user.email || '',
+          full_name: user.user_metadata?.full_name || user.user_metadata?.name || '',
+          avatar_url: user.user_metadata?.avatar_url || '',
+          provider: user.app_metadata?.provider || 'email',
+          credits_balance: 100, // Give new users 100 credits
+          is_verified: true,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        };
+
+        const { data: createdUser, error: createError } = await supabase
+          .from('users')
+          .insert([newUser])
+          .select()
+          .single();
+
+        if (createError) {
+          throw createError;
+        }
+
+        return createdUser;
+      }
+
+      return userData;
     } catch (error) {
       console.error('Get user error:', error);
       return null;
     }
   }
 
-  // Refresh access token
-  static async refreshToken(): Promise<string | null> {
+  // Sign out
+  static async signOut(): Promise<void> {
     try {
-      const refreshToken = localStorage.getItem('refresh_token');
-      if (!refreshToken) return null;
-
-      const response = await fetch('/api/auth/refresh', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_token: refreshToken }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to refresh token');
-      }
-
-      const data = await response.json();
-      localStorage.setItem('access_token', data.access_token);
-      
-      return data.access_token;
-    } catch (error) {
-      console.error('Refresh token error:', error);
-      return null;
-    }
-  }
-
-  // Logout
-  static async logout(): Promise<void> {
-    try {
-      const token = localStorage.getItem('access_token');
-      
-      if (token) {
-        await fetch('/api/auth/logout', {
-          method: 'POST',
-          headers: { 
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        });
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        throw error;
       }
     } catch (error) {
-      console.error('Logout error:', error);
-    } finally {
-      // Clear local storage regardless of API call success
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('refresh_token');
-      localStorage.removeItem('user_data');
+      console.error('Sign out error:', error);
     }
   }
 
   // Update user profile
   static async updateProfile(updates: Partial<User>): Promise<User | null> {
     try {
-      const token = localStorage.getItem('access_token');
-      if (!token) throw new Error('No access token');
-
-      const response = await fetch('/api/auth/profile', {
-        method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(updates),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to update profile');
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      
+      if (authError || !user) {
+        throw new Error('User not authenticated');
       }
 
-      return await response.json();
+      const { data, error } = await supabase
+        .from('users')
+        .update({
+          ...updates,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', user.id)
+        .select()
+        .single();
+
+      if (error) {
+        throw error;
+      }
+
+      return data;
     } catch (error) {
       console.error('Update profile error:', error);
       return null;
     }
   }
 
-  // Check if user is authenticated
-  static isAuthenticated(): boolean {
-    return !!localStorage.getItem('access_token');
+  // Listen to auth state changes
+  static onAuthStateChange(callback: (user: User | null) => void) {
+    return supabase.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user) {
+        const user = await this.getCurrentUser();
+        callback(user);
+      } else {
+        callback(null);
+      }
+    });
   }
 
-  // Get auth headers for API calls
-  static getAuthHeaders(): Record<string, string> {
-    const token = localStorage.getItem('access_token');
-    return token ? { 'Authorization': `Bearer ${token}` } : {};
+  // Check if user is authenticated
+  static async isAuthenticated(): Promise<boolean> {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      return !!session;
+    } catch (error) {
+      console.error('Check auth error:', error);
+      return false;
+    }
   }
 }
