@@ -1,19 +1,34 @@
 import { createContext, useContext, ReactNode } from 'react';
-import { useAuth, AuthContext as AuthContextType } from '@/hooks/useAuth';
+import { User } from '@supabase/supabase-js';
+import { useAuth } from '@/hooks/useAuth';
 
-const AuthContext = createContext<AuthContextType | null>(null);
+interface AuthContextType {
+  user: User | null;
+  loading: boolean;
+  error: string | null;
+  signInWithGoogle: () => Promise<boolean>;
+  signInWithGitHub: () => Promise<boolean>;
+  logout: () => Promise<boolean>;
+  clearError: () => void;
+}
+
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const useAuthContext = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuthContext must be used within AuthProvider');
+  if (context === undefined) {
+    throw new Error('useAuthContext must be used within an AuthProvider');
   }
   return context;
 };
 
-export const AuthProvider = ({ children }: { children: ReactNode }) => {
+interface AuthProviderProps {
+  children: ReactNode;
+}
+
+export const AuthProvider = ({ children }: AuthProviderProps) => {
   const auth = useAuth();
-  
+
   return (
     <AuthContext.Provider value={auth}>
       {children}

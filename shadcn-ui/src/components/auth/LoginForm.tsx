@@ -8,15 +8,16 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { useAuthContext } from '@/hooks/useAuth';
+import { useAuthContext } from '@/contexts/AuthContext';
 import { Loader2 } from 'lucide-react';
 
 export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
-  const { signInWithGoogle, signInWithGitHub, error } = useAuthContext();
+  const { signInWithGoogle, signInWithGitHub, error, clearError } = useAuthContext();
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);
+    clearError();
     try {
       await signInWithGoogle();
     } finally {
@@ -26,6 +27,7 @@ export function LoginForm() {
 
   const handleGitHubSignIn = async () => {
     setIsLoading(true);
+    clearError();
     try {
       await signInWithGitHub();
     } finally {
