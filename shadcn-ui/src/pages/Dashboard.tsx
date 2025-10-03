@@ -12,7 +12,7 @@ import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { InstanceCard } from '@/components/instances/InstanceCard';
 import { PageLoading } from '@/components/common/LoadingSpinner';
-import { useAuthContext } from '@/hooks/useAuth';
+import { useAuthContext } from '@/contexts/AuthContext';
 import { useInstances } from '@/hooks/useInstances';
 import { usePayments } from '@/hooks/usePayments';
 import { formatCurrency, formatNumber } from '@/utils/helpers';
@@ -63,7 +63,7 @@ export default function Dashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
-            Welcome back, {user?.full_name || 'Developer'}!
+            Welcome back, {user?.user_metadata?.full_name || user?.email || 'Developer'}!
           </h1>
           <p className="text-muted-foreground">
             Here's what's happening with your GPU instances today.
