@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 
 export default function Dashboard() {
-  const { user } = useAuthContext();
+  const { user } = useAuth();
   const { instances, isLoading: instancesLoading, getRunningInstances } = useInstances();
   const { 
     creditBalance, 

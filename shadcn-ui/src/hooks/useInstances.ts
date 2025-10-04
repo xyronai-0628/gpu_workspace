@@ -6,7 +6,7 @@ import type { Instance, CreateInstanceRequest, InstanceMetrics } from '@/utils/t
 import { POLLING_INTERVALS } from '@/utils/constants';
 
 export const useInstances = () => {
-  const { user } = useAuthContext();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
 
   const {
@@ -66,7 +66,7 @@ export const useInstances = () => {
 };
 
 export const useInstanceMetrics = (instanceId: string) => {
-  const { user } = useAuthContext();
+  const { user } = useAuth();
   const [isPolling, setIsPolling] = useState(true);
 
   const {

@@ -14,6 +14,9 @@ export const POLLING_INTERVALS = {
   INSTANCES: 5000, // 5 seconds
   METRICS: 10000,  // 10 seconds
   BILLING: 30000,  // 30 seconds
+  payments: 30000, // 30 seconds
+  analytics: 60000, // 1 minute
+  dashboard_stats: 30000, // 30 seconds
 } as const;
 
 export const INSTANCE_STATUSES = {
@@ -75,3 +78,18 @@ export const CREDIT_PACKAGES = [
     description: 'Best value for heavy users'
   }
 ] as const;
+
+// App Configuration
+export const APP_CONFIG = {
+  name: 'GPU Cloud',
+  description: 'High-performance GPU cloud computing platform',
+  version: '1.0.0',
+  author: 'GPU Cloud Team',
+  email: 'support@gpucloud.com',
+  website: 'https://gpucloud.com',
+  social: {
+    twitter: 'https://twitter.com/gpucloud',
+    github: 'https://github.com/gpucloud',
+    linkedin: 'https://linkedin.com/company/gpucloud',
+  },
+};

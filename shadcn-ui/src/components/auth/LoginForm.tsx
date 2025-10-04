@@ -13,7 +13,7 @@ import { Loader2 } from 'lucide-react';
 
 export function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
-  const { signInWithGoogle, signInWithGitHub, error, clearError } = useAuthContext();
+  const { signInWithGoogle, signInWithGitHub, error, clearError } = useAuth();
 
   const handleGoogleSignIn = async () => {
     setIsLoading(true);

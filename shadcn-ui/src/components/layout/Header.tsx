@@ -27,7 +27,7 @@ import {
 
 export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { user, signOut, isAuthenticated } = useAuthContext();
+  const { user, signOut, isAuthenticated } = useAuth();
   const { creditBalance } = usePayments();
   const navigate = useNavigate();
 

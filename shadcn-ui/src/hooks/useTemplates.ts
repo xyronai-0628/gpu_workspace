@@ -6,7 +6,7 @@ import type { Template, TemplateCategory } from '@/utils/types';
 import { TEMPLATE_CATEGORIES } from '@/utils/constants';
 
 export const useTemplates = (category?: TemplateCategory) => {
-  const { isAuthenticated } = useAuthContext();
+  const { isAuthenticated } = useAuth();
   const token = localStorage.getItem('access_token');
 
   const {
@@ -137,7 +137,7 @@ export const useTemplate = (templateId: string) => {
 };
 
 export const useCreateTemplate = () => {
-  const { isAuthenticated } = useAuthContext();
+  const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const token = localStorage.getItem('access_token');
 
